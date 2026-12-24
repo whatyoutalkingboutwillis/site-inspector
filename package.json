@@ -2,5 +2,9 @@
   "name": "site-inspector",
   "private": true,
   "type": "module",
-  "description": "Dev-only package.json so Node treats lib/*.js as ES modules for tests. Chrome ignores this file."
+  "description": "Dev-only package.json so Node treats lib/*.js as ES modules and the test gate can install jsdom/ws. Chrome ignores this file.",
+  "devDependencies": {
+    "jsdom": "^24.1.0",
+    "ws": "^8.18.0"
+  }
 }

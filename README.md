@@ -65,6 +65,7 @@ extensions page.
 | host: `rdap.org`, `dns.google` | Domain pane lookups; also the flag's DNS queries |
 | *optional* host: `ipwho.is` | Only if you enable server-location lookups |
 | *optional* host: `openpagerank.keywordseverywhere.com` | Only if you add an API key; the permission is given back if you clear the key |
+| *optional* host: `tranco-list.eu` | Only if you press **Download the Tranco top-100k** in the panel's Ranking card; one request, cached in the browser |
 
 There is **no `<all_urls>`**, no remote code, and no analytics. Page content never leaves the
 machine: the flag and Domain features exchange DNS records and (only when you opt in) an IP
@@ -118,8 +119,10 @@ The classic Google PageRank number is not public any more — anything claiming 
 either a third-party estimate or a guess. Two numbers instead, each labelled honestly:
 
 - **Tranco rank** — the research-grade top-**1,000,000** domain list (Crux / Farsight /
-  Majestic / Radar / Umbrella data) ships **inside the extension** (8.8 MB gzipped). Lookup is
-  local and instant: `example.com` → #179, `ups.com` → #658. Log-scaled score to 0-100.
+  Majestic / Radar / Umbrella data). It is not shipped: the top-100k (~0.9 MB) is downloaded
+  once from tranco-list.eu when you press the button in the Ranking card, cached in the
+  browser, and looked up locally and instantly from then on: `example.com` → #179,
+  `ups.com` → #658. Log-scaled score to 0-100.
 - **Open PageRank** *(optional)* — a real third-party 0-10 authority score, a global rank and a
   monthly trend line, with **hundreds of millions of domains** indexed, i.e. it can score the
   small sites Tranco stops at. Off by default; the extension asks for the host permission only
@@ -155,7 +158,9 @@ both) simply do not contain `concretecutting.miami` in their top 1M — the hone
 in any public top-1M list", not a fabricated zero. Use the Site Inspector score for a number
 that works at any size, and add an Open PageRank key if you want a third-party one.
 
-Refresh the bundled list any time with `python3 tools/update-tranco.py` (defaults to 1M).
+`python3 tools/update-tranco.py` can still build the full top-1M list into `data/tranco.txt.gz`
+(defaults to 1M); the extension no longer reads that file at runtime — it fetches and caches
+its own copy.
 
 ## Privacy notes
 
@@ -168,21 +173,29 @@ Refresh the bundled list any time with `python3 tools/update-tranco.py` (default
 
 ## Tests
 
+The gate is self-contained — the suites are vendored in `tests/` and run against this repo's
+own `lib/` and fixtures, so a fresh clone verifies itself with one command:
+
 ```bash
-cd ~/extension-dev/tests
-npm install
-
-# unit tests (jsdom against a fixture page — 60+ assertions)
-node test_collect.mjs
-
-# end-to-end: real headless Chromium + extension + live page + RDAP/DNS + downloads
-python3 -m http.server 8765 --directory fixtures &   # fixture server
-node e2e.mjs vivaldi
+bash tools/verify.sh
 ```
 
-The e2e builds a throwaway test copy (`tests/ext-test`) that adds host permissions for the
-two test origins, so it can drive the panel without a toolbar click. The shipped manifest is
-untouched. Screenshots land in `/tmp/si-shots`.
+On the first run, if `node_modules` is missing, the gate installs its dev dependencies itself
+(`npm install --no-save --no-audit --no-fund` — `jsdom` for the DOM suites, `ws` for the CDP
+harnesses). Nothing under `node_modules/` is ever committed. The gate exits 0 only when every
+suite passes, and prints `VERIFIED — safe to load`.
+
+`test_serverinfo.mjs` runs last as **advisory**: it makes live DNS lookups (dns.google, Team
+Cymru) and the upstream services rate-limit and answer empty roughly a third of the time, so
+its result is reported but never fails the gate.
+
+A single suite runs the same way: `node tests/test_collect.mjs` (jsdom against the fixture page
+— 60+ assertions).
+
+The heavier end-to-end harness — real headless Chromium driving a throwaway `ext-test` copy of
+the extension with extra host permissions, so it can click through the panel without a toolbar —
+is a dev-only tool that lives outside this repo in the shared `~/extension-dev/tests` tree. The
+gate above does not need it. Screenshots land in `/tmp/si-shots`.
 
 ## Layout
 
@@ -198,8 +211,12 @@ site-inspector/
 │   ├── domain.js          RDAP + DNS primitives
 │   ├── serverinfo.js      ASN/country, flag emoji, Tranco, geo, Open PageRank
 │   └── settings.js        stored settings
-├── data/                  bundled Tranco index + meta
-├── tools/update-tranco.py refreshes that index
+├── data/                  Tranco meta (the list itself is fetched on first use)
+├── tests/                 the gate's suites + fixtures, run by tools/verify.sh
+├── tools/
+│   ├── verify.sh          syntax + manifest + every vendored suite
+│   └── update-tranco.py   builds the optional offline top-1M index
+├── package.json           dev-only: ES-module marker + jsdom/ws devDependencies
 └── icons/
 ```
 
@@ -209,8 +226,9 @@ After code changes: `vivaldi://extensions` → the Site Inspector card → **↻
 release adds permissions (like 0.2.0 adding `tabs`/`storage` and the service worker), Vivaldi
 may show the card as disabled with an *Enable* button — accept it once.
 
-0.3.0 replaces the 100k Tranco index with the 1M one, so the extension folder is ~9 MB now —
-all of it the bundled list, none of it code.
+0.3.0 replaced the 100k Tranco index with the 1M one; since 0.52 the list is downloaded on
+first use (~0.9 MB, cached in the browser) instead of shipped, so the extension folder is
+~430 KB — all code, no data.
 
 ## Limits
 

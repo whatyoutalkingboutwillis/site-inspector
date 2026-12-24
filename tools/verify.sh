@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Verify the extension before anything (a browser included) can load it.
 #   tools/verify.sh          → exits 0 only when every check passes
+# The suites are vendored in tests/, so a fresh clone needs nothing outside this
+# repo — only the npm packages in package.json, installed on demand below.
 set -uo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-TESTS="$(cd "$SRC/../tests" && pwd)"
+TESTS="$SRC/tests"
 fail=0
 
 echo "── syntax ────────────────────────────────────────────"
@@ -21,6 +23,22 @@ if python3 -c "import json;json.load(open('$SRC/manifest.json'))" 2>/dev/null; t
   echo "  ok    manifest.json is valid JSON"
 else
   echo "  FAIL  manifest.json is not valid JSON"; fail=1
+fi
+
+# jsdom (DOM suites) and ws (CDP harnesses) are devDependencies in package.json.
+# A fresh clone has no node_modules — install on first run, never committed.
+echo "── dependencies ──────────────────────────────────────"
+if [ -d "$SRC/node_modules" ]; then
+  echo "  ok    node_modules present"
+else
+  echo "  ..    node_modules missing — npm install --no-save --no-audit --no-fund"
+  if (cd "$SRC" && npm install --no-save --no-audit --no-fund >/dev/null 2>&1); then
+    echo "  ok    dependencies installed"
+  else
+    echo "  FAIL  npm install failed — the jsdom/ws suites cannot run"
+    (cd "$SRC" && npm install --no-save --no-audit --no-fund 2>&1 | tail -5 | sed 's/^/        /')
+    fail=1
+  fi
 fi
 
 echo "── unit suites ───────────────────────────────────────"
