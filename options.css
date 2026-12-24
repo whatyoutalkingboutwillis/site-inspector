@@ -1,0 +1,130 @@
+/* Options page — same two themes as the panel, same variables, light default. */
+:root {
+  --bg: #f6f7f9;
+  --panel: #ffffff;
+  --line: #e3e6eb;
+  --line-strong: #ced3dc;
+  --text: #14161b;
+  --muted: #565d6b;
+  --dim: #6b7280;
+  --accent: #d92b3d;
+  --ok: #0f8a4d;
+  --bad: #c02626;
+  --info: #1a56db;
+  --chip-bg: #f1f3f6;
+  --hover: #00000009;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
+}
+
+body.theme-dark {
+  --bg: #0d0e11;
+  --panel: #171920;
+  --line: #2d323e;
+  --line-strong: #454c5e;
+  --text: #eceef3;
+  --muted: #a8b0c2;
+  --dim: #8790a3;
+  --accent: #ff4655;
+  --ok: #5ee08f;
+  --bad: #ff8a8a;
+  --info: #7cc0ff;
+  --chip-bg: #ffffff12;
+  --hover: #ffffff12;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13.5px/1.5 "Inter", "Segoe UI", Ubuntu, Cantarell, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main { max-width: 720px; margin: 0 auto; padding: 28px 22px 60px; }
+
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+.mark {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
+  background: linear-gradient(145deg, #ff5c69, #d92b3d);
+}
+h1 { font-size: 17px; margin: 0; }
+.sub { margin: 0; color: var(--muted); font-size: 12px; }
+
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--dim); margin: 0 0 12px; }
+
+.check, .radio { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.check { margin-bottom: 6px; }
+.check input, .radio input { margin-top: 3px; accent-color: var(--accent); flex: none; }
+.radios { display: grid; gap: 8px; margin-top: 10px; }
+.radio span { font-size: 12.5px; }
+.radio b { font-weight: 650; }
+.radio em { color: var(--dim); font-style: normal; font-size: 11.5px; }
+.radio input { margin-top: 4px; }
+
+.hint { color: var(--muted); font-size: 11.5px; margin: 6px 0 0; }
+.hint code, .radio code, .field code, .net code {
+  font-family: ui-monospace, monospace; font-size: 11px;
+  background: var(--chip-bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 4px;
+}
+
+.field { display: block; margin: 10px 0 0; }
+.field > span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+.field input, select {
+  width: 100%; background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  font-family: ui-monospace, monospace; font-size: 12px;
+}
+select { font-family: inherit; font-size: 13px; max-width: 260px; }
+.field input:focus, select:focus { outline: none; border-color: var(--line-strong); }
+
+.net { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 12px; }
+.net li { margin-bottom: 4px; }
+
+
+/* --------------------------------------------------- Open PageRank key field */
+.keyline { display: flex; gap: 8px; align-items: stretch; }
+.keyline input { flex: 1; min-width: 0; margin: 0; }
+button.btn {
+  background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 0 14px; font-size: 12px; font-weight: 600; cursor: pointer; flex: none;
+}
+button.btn:hover { background: var(--hover); border-color: var(--line-strong); }
+button.btn-icon {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+  border-radius: 8px; width: 38px; flex: none; cursor: pointer; font-size: 14px;
+}
+button.btn-icon:hover { color: var(--text); }
+.hint a.link { color: var(--info); text-decoration: none; }
+.hint a.link:hover { text-decoration: underline; }
+#keyResult.ok { color: var(--ok); }
+#keyResult.bad { color: var(--bad); }
+
+.actions { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+button.primary {
+  background: var(--accent); color: #fff; border: 0; border-radius: 9px;
+  padding: 9px 20px; font-size: 13px; font-weight: 650; cursor: pointer;
+}
+button.primary:hover { background: #ff5c69; }
+.status { color: var(--muted); font-size: 12px; }
+.status.ok { color: var(--ok); }
+.status.bad { color: var(--bad); }
+
+/* ------------------------------------------------------------------- about */
+.changelog-row { display: grid; grid-template-columns: 62px 1fr; gap: 10px; padding: 7px 0;
+  border-bottom: 1px solid var(--line, #e3e6eb); font-size: 13px; line-height: 1.45; }
+.changelog-row:last-child { border-bottom: 0; }
+.changelog-row b { color: var(--accent, #d92b3d); font-variant-numeric: tabular-nums; }
+#changelog summary { cursor: pointer; padding: 6px 0; font-weight: 600; }
+#about .small { font-size: 12px; }

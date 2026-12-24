@@ -1,0 +1,6 @@
+{
+  "name": "site-inspector",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only package.json so Node treats lib/*.js as ES modules for tests. Chrome ignores this file."
+}

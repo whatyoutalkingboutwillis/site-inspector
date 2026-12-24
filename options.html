@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Site Inspector — Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="mark">SI</span>
+      <div>
+        <h1>Site Inspector</h1>
+        <p class="sub">Settings — everything is stored locally in this browser profile.</p>
+      </div>
+    </header>
+
+    <section>
+      <h2>Appearance</h2>
+      <label class="field">
+        <span>Theme</span>
+        <select id="theme">
+          <option value="light">Light — white background (default)</option>
+          <option value="dark">Dark</option>
+          <option value="auto">Follow the browser / system</option>
+        </select>
+      </label>
+      <p class="hint">
+        Applies to the panel, this page and the side panel. The <b>☾ / ☀</b> button in the panel header
+        flips it in one click too, and the choice is remembered.
+      </p>
+    </section>
+
+    <section>
+      <h2>Toolbar flag</h2>
+      <label class="check">
+        <input type="checkbox" id="showFlag">
+        <span>Show the server's country flag on the toolbar icon</span>
+      </label>
+      <p class="hint">The icon changes per tab. When off, the default icon is used and no lookups happen in the background.</p>
+
+      <div class="radios">
+        <label class="radio">
+          <input type="radio" name="flagMode" value="network">
+          <span>
+            <b>Network country</b> <em>(default · DNS only)</em><br>
+            Uses the registry country of the network that owns the server's IP — one A record and one ASN TXT
+            query to <code>dns.google</code> per site, cached 6 h. No third party ever learns the IP.
+          </span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="flagMode" value="geo">
+          <span>
+            <b>Server location</b> <em>(sends the IP to ipwho.is)</em><br>
+            Shows the country where the IP is actually located, e.g. an Akamai edge node in Frankfurt.
+            This asks <code>ipwho.is</code> for every new site's IP.
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where ⤢ opens it</h2>
+      <p class="hint">
+        The toolbar icon always opens the dropdown panel. The ⤢ button inside it opens the same panel
+        somewhere with more room — and the footer of the panel always prints which surface you are in
+        and the size the browser granted it.
+      </p>
+      <div class="radios">
+        <label class="radio">
+          <input type="radio" name="bigSurface" value="window">
+          <span>
+            <b>Its own window, under the toolbar</b> <em>(default)</em><br>
+            The dropdown grows into a resizable window placed where the dropdown sits: no tab bar, no
+            address bar, any height you like. The size is remembered. Use this when 600 px of popup
+            is not enough (browsers cap popups at 800×600).
+          </span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="bigSurface" value="side">
+          <span>
+            <b>Docked side panel</b><br>
+            Opens in the browser's side panel: full window height, stays open while you browse, and
+            re-scans as you switch tabs.
+          </span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="bigSurface" value="tab">
+          <span>
+            <b>Full tab</b><br>
+            A normal tab (focused if it is already open).
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Domain pane</h2>
+      <label class="check">
+        <input type="checkbox" id="geoInPanel">
+        <span>Show server city / region (via <code>ipwho.is</code>)</span>
+      </label>
+      <p class="hint">Only fires when you open the Domain tab — the IP of the site you are on is sent to ipwho.is at that moment.</p>
+    </section>
+
+    <section>
+      <h2>Domain ranking &amp; Open PageRank API key</h2>
+      <p class="hint" id="trancoInfo">Tranco index: loading…</p>
+      <label class="field">
+        <span>Open PageRank API key <em>(optional · stored only in this browser profile)</em></span>
+        <span class="keyline">
+          <input type="password" id="openPageRankKey" placeholder="opr_live_…" autocomplete="off" spellcheck="false">
+          <button type="button" id="testKey" class="btn">Test key</button>
+          <button type="button" id="removeKey" class="btn">Remove key</button>
+        </span>
+      </label>
+      <p class="hint" id="keySaved"></p>
+      <p class="hint">The key is never shown again once saved — if you want to be sure it is the right one, press Test key.</p>
+      <p class="hint" id="keyResult"></p>
+      <p class="hint">
+        Google's PageRank is not public any more, so this is a third-party estimate — but it is a real one,
+        from <a class="link" href="https://keywordseverywhere.com/account/openpagerank" target="_blank" rel="noopener">keywordseverywhere.com → account → Open Page Rank</a>.
+        It scores hundreds of millions of domains, so unlike Tranco it also has numbers for small sites.<br>
+        <b>Watch which tab you copy from:</b> on <code>keywordseverywhere.com/account</code> the row of tabs is
+        <i>Your account · My keywords · Credit usage · Invoices · <b>Open Page Rank</b></i>. The key on
+        <i>Your account</i> is the Keywords Everywhere sign-in key and this API rejects it; the Open Page Rank
+        tab has the one that works, and it starts with <code>opr_live_</code>.<br>
+        Free tier: <b>30,000 domains a month</b> at 60 requests a minute. A free key is bound to <b>one IPv4 address</b>
+        — that setting is also on the <b>Open Page Rank</b> tab, and it can be changed once a week. From any other
+        address the API answers <code>address_error</code>.
+      </p>
+    </section>
+
+    <section>
+      <h2>What this extension can reach</h2>
+      <ul class="net">
+        <li><code>dns.google</code> — DNS for the Domain pane; also the flag lookups in network mode</li>
+        <li><code>rdap.org</code> — domain registration data when you open the Domain pane</li>
+        <li><code>ipwho.is</code> — only if you enable server-location above</li>
+        <li><code>openpagerank.keywordseverywhere.com</code> — only if you add a key above; one request per domain, cached for 24 h</li>
+        <li><code>tranco-list.eu</code> — only if you press <b>Download the Tranco top-100k</b> in the panel's Ranking card; the list is cached in this browser</li>
+      </ul>
+      <p class="hint">Page content never leaves your machine, and no analytics or accounts exist anywhere in this extension.</p>
+    </section>
+
+    <div class="actions">
+      <button id="save" class="primary">Save</button>
+      <span id="status" class="status"></span>
+    </div>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
+
+<!-- ------------------------------------------------------------------ about -->
+<section class="card" id="about">
+  <h2>About</h2>
+  <p class="muted">Site Inspector <b id="si-version">…</b> — local page audit. No accounts, no analytics, no telemetry.</p>
+  <p class="muted small">Every network request this extension can make is listed above, with the switch that allows it. Nothing else leaves this machine.</p>
+  <details id="changelog">
+    <summary>What's new (changelog)</summary>
+    <div id="changelog-body"></div>
+  </details>
+</section>
